@@ -1,0 +1,52 @@
+{
+  "template_definitions": {
+    "title": "Профиль — Форум",
+    "content": {
+      "h2": "Профиль пользователя",
+      "p": [
+        {
+          "strong": "Имя пользователя:",
+          "text": " {{.Username}}"
+        },
+        {
+          "strong": "Email:",
+          "text": " {{.Email}}"
+        }
+      ],
+      "h3": "Редактирования Профиля",
+      "form": {
+        "method": "POST",
+        "action": "/profile",
+        "label": [
+          {
+            "text": "Новый email:",
+            "br": null
+          },
+          {
+            "text": "Новый пароль:",
+            "br": null
+          }
+        ],
+        "input": [
+          {
+            "type": "email",
+            "name": "email"
+          },
+          {
+            "type": "password",
+            "name": "password"
+          }
+        ],
+        "button": {
+          "type": "submit",
+          "text": "Обновить"
+        }
+      },
+      "br": null,
+      "a": {
+        "href": "/logout",
+        "text": "Выйти из аккаунта"
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "document": {
+    "doctype": "html",
+    "version": "1.0",
+    "language": "ru"
+  },
+  "html": {
+    "attributes": {
+      "lang": "ru"
+    },
+    "head": {
+      "meta": [
+        {
+          "charset": "UTF-8"
+        }
+      ],
+      "title": "{{ template \"title\" . }}",
+      "style": {
+        "type": "text/css",
+        "content": "body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; } header { background: #2c3e50; padding: 10px 20px; color: white; display: flex; justify-content: space-between; align-items: center; } header h1 { margin: 0; } .search-bar { display: flex; align-items: center; } .search-bar input[type='text'] { padding: 5px 10px; border-radius: 4px 0 0 4px; border: none; outline: none; } .search-bar button { padding: 6px 12px; border: none; background: #2980b9; color: white; border-radius: 0 4px 4px 0; cursor: pointer; } .search-bar button:hover { background: #3498db; } .container { display: grid; grid-template-columns: 200px 1fr 250px; gap: 20px; padding: 20px; } nav { background: #34495e; color: white; padding: 15px; border-radius: 8px; } nav a { display: block; color: white; text-decoration: none; margin: 8px 0; } nav a:hover { text-decoration: underline; } main { background: white; padding: 15px; border-radius: 8px; } .post { border-bottom: 1px solid #ddd; padding: 10px 0; } .post h3 { margin: 0; color: #2c3e50; } .post p { margin: 5px 0; color: #555; } aside { background: white; padding: 15px; border-radius: 8px; } aside h4 { margin-top: 0; } .category { margin: 5px 0; } .category a { text-decoration: none; color: #2980b9; }"
+      }
+    },
+    "script": {
+      "type": "text/javascript",
+      "content": "function filterMain() { let input = document.getElementById('main-search-input').value.toLowerCase(); let posts = document.querySelectorAll('main .post'); posts.forEach(post => { let text = post.innerText.toLowerCase(); if (text.includes(input)) { post.style.display = ''; } else { post.style.display = 'none'; } }); } document.getElementById('main-search-input').addEventListener('input', filterMain);"
+    },
+    "body": {
+      "header": {
+        "h1": "My Forum",
+        "form": {
+          "class": "search-bar",
+          "id": "main-search-form",
+          "onsubmit": "return false;",
+          "input": {
+            "type": "text",
+            "id": "main-search-input",
+            "placeholder": "Поиск..."
+          },
+          "button": {
+            "type": "button",
+            "onclick": "filterMain()",
+            "text": "Найти"
+          }
+        }
+      },
+      "container": {
+        "class": "container",
+        "nav": {
+          "h3": "Навигация",
+          "links": [
+            {
+              "href": "/",
+              "text": "Главная"
+            },
+            {
+              "href": "/boards",
+              "text": "Доски"
+            },
+            {
+              "href": "/profile/1",
+              "text": "Профиль"
+            },
+            {
+              "href": "/create-post",
+              "text": "Создать пост"
+            },
+            {
+              "href": "/login",
+              "text": "Войти"
+            },
+            {
+              "href": "/register",
+              "text": "Регистрация"
+            }
+          ]
+        },
+        "main": "{{ template \"content\" . }}",
+        "aside": {
+          "h4": "Категории",
+          "categories": [
+            {
+              "href": "/board/title",
+              "text": "Title"
+            },
+            {
+              "href": "/board/education",
+              "text": "Education"
+            },
+            {
+              "href": "/clubs",
+              "text": "Clubs"
+            },
+            {
+              "href": "/board/news",
+              "text": "News"
+            },
+            {
+              "href": "/board/reviews",
+              "text": "Reviews"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

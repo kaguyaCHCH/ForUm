@@ -1,0 +1,35 @@
+{
+  "template": {
+    "name": "login_page",
+    "version": "1.0",
+    "description": "Страница входа в систему"
+  },
+  "definitions": {
+    "title": "Вход — Форум",
+    "content": {
+      "h2": "Вход",
+      "form": {
+        "method": "POST",
+        "action": "/api/login",
+        "fields": [
+          {
+            "type": "text",
+            "name": "username",
+            "label": "Имя пользователя:",
+            "required": true
+          },
+          {
+            "type": "password",
+            "name": "password",
+            "label": "Пароль:",
+            "required": true
+          }
+        ],
+        "button": {
+          "type": "submit",
+          "text": "Войти"
+        }
+      }
+    }
+  }
+}

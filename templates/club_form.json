@@ -1,0 +1,57 @@
+{
+  "template_definitions": {
+    "title": "Создать новый клуб",
+    "content": {
+      "h2": "Создать новый клуб",
+      "form": {
+        "method": "POST",
+        "action": "/clubs",
+        "p": [
+          {
+            "label": {
+              "text": "Название:",
+              "br": null,
+              "input": {
+                "type": "text",
+                "name": "name",
+                "required": true
+              }
+            }
+          },
+          {
+            "label": {
+              "text": "Тематика:",
+              "br": null,
+              "input": {
+                "type": "text",
+                "name": "topic",
+                "required": true
+              }
+            }
+          },
+          {
+            "label": {
+              "text": "Описание:",
+              "br": null,
+              "textarea": {
+                "name": "description",
+                "rows": 4,
+                "cols": 40
+              }
+            }
+          },
+          {
+            "button": {
+              "type": "submit",
+              "text": "Создать"
+            },
+            "a": {
+              "href": "/clubs",
+              "text": "Отмена"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

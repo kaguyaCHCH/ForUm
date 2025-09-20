@@ -1,0 +1,63 @@
+{
+  "template": {
+    "name": "boards_list_page",
+    "version": "1.0",
+    "description": "Список досок форума"
+  },
+  "definitions": {
+    "title": "Список досок — Форум",
+    "content": {
+      "h2": {
+        "style": "margin-bottom: 20px; font-size: 24px; color: #333",
+        "text": "Список досок"
+      },
+      "search_form": {
+        "method": "get",
+        "action": "/boards_list_page/",
+        "style": "margin-bottom: 20px",
+        "input": {
+          "type": "text",
+          "name": "q",
+          "placeholder": "Поиск по доскам...",
+          "value": "{{.Query}}",
+          "style": "padding: 8px; border: 1px solid #ccc; border-radius: 4px"
+        },
+        "button": {
+          "type": "submit",
+          "style": "padding: 8px 12px; background: #2980b9; color: #fff; border: none; border-radius: 4px; cursor: pointer;",
+          "text": "Найти"
+        }
+      },
+      "boards_list": {
+        "ul": {
+          "style": "list-style: none; padding: 0; margin: 0",
+          "items": {
+            "source": "{{ range .Boards }}",
+            "template": {
+              "li": {
+                "style": "margin-bottom: 16px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; transition: 0.2s;",
+                "link": {
+                  "href": "/board/{{ .Slug }}",
+                  "style": "font-size: 18px; font-weight: bold; color: #0066cc; text-decoration: none;",
+                  "text": "{{ .Title }}"
+                },
+                "description": {
+                  "p": {
+                    "style": "margin: 6px 0 0; color: #555",
+                    "text": "{{ .Description }}"
+                  }
+                }
+              }
+            },
+            "empty": {
+              "p": {
+                "style": "color: #777",
+                "text": "Нет доступных досок."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

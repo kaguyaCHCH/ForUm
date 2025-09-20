@@ -19,9 +19,9 @@ func InitDB() error {
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		host := getenv("DB_HOST", "localhost")
-		port := getenv("DB_PORT", "5432")
+		port := getenv("DB_PORT", "2609")
 		user := getenv("DB_USER", "postgres")
-		pass := getenv("DB_PASSWORD", "120311")
+		pass := getenv("DB_PASSWORD", "kukabek2609")
 		name := getenv("DB_NAME", "forumdb")
 		ssl := getenv("DB_SSLMODE", "disable")
 		dsn = fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s", host, port, user, pass, name, ssl)

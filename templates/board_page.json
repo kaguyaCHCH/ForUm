@@ -1,0 +1,55 @@
+{
+  "template_definitions": {
+    "title": "{{ .Board.Title }} — Форум",
+    "content": {
+      "div": {
+        "style": "margin-bottom: 24px",
+        "h2": {
+          "style": "font-size: 24px; color: #333; margin-bottom: 6px",
+          "text": "{{ .Board.Title }}"
+        },
+        "p": {
+          "style": "color: #555; margin: 0",
+          "text": "{{ .Board.Description }}"
+        }
+      },
+      "h3": {
+        "style": "font-size: 20px; margin-bottom: 12px; color: #444",
+        "text": "Посты:"
+      },
+      "ul": {
+        "style": "list-style: none; padding: 0; margin: 0",
+        "li": {
+          "range_loop": {
+            "variable": ".Posts",
+            "template": {
+              "style": "margin-bottom: 20px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; background: #fff; transition: 0.2s;",
+              "h4": {
+                "style": "margin: 0 0 8px",
+                "a": {
+                  "href": "/post/{{ .ID }}",
+                  "style": "font-size: 18px; color: #0066cc; text-decoration: none",
+                  "text": "{{ .Title }}"
+                }
+              },
+              "small": {
+                "style": "color: #999",
+                "text": "Автор ID: {{ .AuthorID }} · {{ .CreatedAt }}"
+              },
+              "p": {
+                "style": "margin: 12px 0; color: #333; white-space: pre-wrap",
+                "text": "{{ .Content }}"
+              }
+            },
+            "else_template": {
+              "p": {
+                "style": "color: #777",
+                "text": "Пока нет постов в этой доске."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

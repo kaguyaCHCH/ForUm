@@ -6,6 +6,8 @@ import (
 	"forum1/utils"
 	"net/http"
 	"strings"
+
+	_ "forum1/docs" // Swagger docs
 )
 
 var Boards = []entity.Board{
@@ -17,17 +19,10 @@ var Boards = []entity.Board{
 }
 
 // BoardPage godoc
-// @Summary Get board by slug
-// @Description Возвращает доску и её посты по slug
-// @Tags Boards
-// @Produce json
-// @Param slug query string true "Board slug"
-// @Success 200 {object} entity.BoardWithPostsResponse
-
-// @Failure 400 {object} map[string]string
-// @Router /board/ [get]
 func BoardPage(w http.ResponseWriter, r *http.Request) {
-	slug := r.URL.Query().Get("slug")
+	// Получаем slug из URL path
+	path := r.URL.Path
+	slug := path[7:] // убираем "/board/" из пути
 	if slug == "" {
 		http.Error(w, "Не указана доска", http.StatusBadRequest)
 		return
@@ -46,7 +41,7 @@ func BoardPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Здесь уже получаем только посты для нужной доски
-	posts, err := models.GetPostsByBoard(board.ID)
+	posts, err := models.GetPostsByBoard(int(board.ID))
 	if err != nil {
 		http.Error(w, "Ошибка при получении постов: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -64,12 +59,6 @@ func BoardPage(w http.ResponseWriter, r *http.Request) {
 }
 
 // BoardsListPage godoc
-// @Summary Get list of boards
-// @Description Возвращает список всех досок
-// @Tags Boards
-// @Produce json
-// @Success 200 {array} entity.Board
-// @Router /boards_list_page/ [get]
 func BoardsListPage(w http.ResponseWriter, r *http.Request) {
 	// ... existing code ...
 

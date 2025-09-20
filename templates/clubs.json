@@ -1,0 +1,32 @@
+{
+  "template_definitions": {
+    "title": "Клубы — Форум",
+    "content": {
+      "h2": "Список клубов",
+      "p": {
+        "a": {
+          "href": "/clubs/new",
+          "class": "btn",
+          "text": "➕ Создать клуб"
+        }
+      },
+      "ul": {
+        "li": {
+          "range_loop": {
+            "variable": ".",
+            "template": {
+              "a": {
+                "href": "/clubs/{{ .ID }}",
+                "text": "{{ .Name }}"
+              },
+              "text": " — {{ .Topic }}"
+            },
+            "else_template": {
+              "text": "Клубов пока нет"
+            }
+          }
+        }
+      }
+    }
+  }
+}

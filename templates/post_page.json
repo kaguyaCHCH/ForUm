@@ -1,0 +1,171 @@
+{
+  "template": {
+    "name": "post_page",
+    "version": "1.0",
+    "description": "Страница поста с комментариями"
+  },
+  "definitions": {
+    "title": "Пост — {{ .Title }}",
+    "content": {
+      "article": {
+        "h2": "{{ .Title }}",
+        "metadata": {
+          "small": "Автор ID: {{ .AuthorID }} · Доска ID: {{ .BoardID }}"
+        },
+        "content": {
+          "div": {
+            "style": "margin: 12px 0; white-space: pre-wrap",
+            "text": "{{ .Content }}"
+          }
+        },
+        "image": {
+          "condition": "{{ if .ImageData }}",
+          "div": {
+            "style": "margin-top: 12px",
+            "img": {
+              "src": "/post/{{ .ID }}/image",
+              "alt": "image",
+              "style": "max-width: 100%; height: auto"
+            }
+          }
+        },
+        "link": {
+          "condition": "{{ if .LinkURL }}",
+          "div": {
+            "style": "margin-top: 12px",
+            "a": {
+              "href": "{{ .LinkURL }}",
+              "target": "_blank",
+              "rel": "noopener",
+              "text": "Ссылка"
+            }
+          }
+        },
+        "timestamps": {
+          "div": {
+            "style": "margin-top: 12px",
+            "small": "Создан: {{ .CreatedAt }} · Обновлён: {{ .UpdatedAt }}"
+          }
+        },
+        "edit_link": {
+          "div": {
+            "style": "margin-top: 16px",
+            "a": {
+              "href": "/post/{{ .ID }}?edit=1",
+              "text": "Редактировать"
+            }
+          }
+        }
+      },
+      "voting": {
+        "section": {
+          "style": "margin-top: 24px",
+          "h3": "Лайки: {{ .Likes }} · Дизлайки: {{ .Dislikes }}",
+          "actions": [
+            {
+              "href": "/post/{{ .ID }}/like",
+              "text": "Лайк"
+            },
+            {
+              "href": "/post/{{ .ID }}/dislike",
+              "text": "Дизлайк"
+            }
+          ]
+        }
+      },
+      "comments": {
+        "section": {
+          "style": "margin-top: 24px",
+          "h3": "Комментарии",
+          "form": {
+            "method": "POST",
+            "action": "/api/comment",
+            "fields": {
+              "post_id": {
+                "type": "hidden",
+                "value": "{{ .ID }}"
+              },
+              "content": {
+                "type": "textarea",
+                "rows": 3,
+                "style": "width: 100%",
+                "required": true
+              }
+            },
+            "button": {
+              "type": "submit",
+              "text": "Отправить"
+            }
+          },
+          "list": {
+            "ul": {
+              "style": "list-style: none; padding: 0; margin-top: 16px",
+              "items": {
+                "source": "{{ range .Comments }}",
+                "template": {
+                  "li": {
+                    "style": "border-top: 1px solid #eee; padding: 8px 0",
+                    "author": {
+                      "strong": "Автор ID: {{ .AuthorID }}",
+                      "text": " · {{ .CreatedAt }}"
+                    },
+                    "content": {
+                      "div": {
+                        "style": "white-space: pre-wrap",
+                        "text": "{{ .Content }}"
+                      }
+                    },
+                    "voting": {
+                      "div": {
+                        "style": "margin-top: 6px",
+                        "counts": "Лайки: {{ .Likes }} · Дизлайки: {{ .Dislikes }}",
+                        "actions": [
+                          {
+                            "href": "/comment/{{ .ID }}/like?post_id={{ $.ID }}",
+                            "style": "margin-left: 8px",
+                            "text": "Лайк"
+                          },
+                          {
+                            "href": "/comment/{{ .ID }}/dislike?post_id={{ $.ID }}",
+                            "style": "margin-left: 6px",
+                            "text": "Дизлайк"
+                          }
+                        ],
+                        "delete_form": {
+                          "method": "POST",
+                          "action": "/api/delete_comment",
+                          "style": "display: inline; margin-left: 8px",
+                          "fields": {
+                            "post_id": {
+                              "type": "hidden",
+                              "value": "{{ $.ID }}"
+                            },
+                            "comment_id": {
+                              "type": "hidden",
+                              "value": "{{ .ID }}"
+                            }
+                          },
+                          "button": {
+                            "type": "submit",
+                            "text": "Удалить"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "empty": {
+                  "li": "Пока нет комментариев."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "type": "text/javascript",
+    "content": "// Enhance like/dislike links and comment form to avoid full page reload\n(function () {\n  // Helper to fetch JSON\n  async function fetchJSON(url, opts) {\n    const res = await fetch(url, Object.assign({ headers: { 'Accept': 'application/json' } }, opts || {}));\n    if (!res.ok) throw new Error('Request failed');\n    return res.json();\n  }\n\n  // Post like/dislike\n  const postId = '{{ .ID }}';\n  const likeLink = document.querySelector('a[href=\"/post/\" + postId + \"/like\"]');\n  const dislikeLink = document.querySelector('a[href=\"/post/\" + postId + \"/dislike\"]');\n  const likesHeader = document.querySelector('h3');\n  function updatePostCounts(data) {\n    if (!likesHeader) return;\n    likesHeader.textContent = 'Лайки: ' + data.likes + ' · Дизлайки: ' + data.dislikes;\n  }\n  if (likeLink) {\n    likeLink.addEventListener('click', async function (e) {\n      e.preventDefault();\n      try { const data = await fetchJSON(this.href); updatePostCounts(data); } catch (_) {}\n    });\n  }\n  if (dislikeLink) {\n    dislikeLink.addEventListener('click', async function (e) {\n      e.preventDefault();\n      try { const data = await fetchJSON(this.href); updatePostCounts(data); } catch (_) {}\n    });\n  }\n\n  // Comment like/dislike\n  document.querySelectorAll('a[href^=\"/comment/\"]').forEach(function (a) {\n    a.addEventListener('click', async function (e) {\n      // only intercept like/dislike, not delete\n      if (!/\\/comment\\/\\d+\\/(like|dislike)/.test(this.getAttribute('href'))) return;\n      e.preventDefault();\n      try {\n        const data = await fetchJSON(this.href);\n        // find sibling span that contains \"Лайки:\" and update\n        const container = this.closest('li');\n        if (!container) return;\n        const span = container.querySelector('span');\n        if (span) span.textContent = 'Лайки: ' + data.likes + ' · Дизлайки: ' + data.dislikes;\n      } catch (_) {}\n    });\n  });\n\n  // Comment form submit via fetch to append without reload\n  const form = document.querySelector('form[action=\"/api/comment\"][method=\"POST\"]');\n  if (form) {\n    form.addEventListener('submit', async function (e) {\n      e.preventDefault();\n      const fd = new FormData(form);\n      try {\n        const res = await fetch('/api/comment', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });\n        if (!res.ok) throw new Error();\n        // On success, just reload comments by reloading the page partially would be complex; simplest is to clear textarea\n        form.querySelector('textarea[name=\"content\"]').value = '';\n        // Optionally, you could append the new comment HTML here if API returned full comment\n        // For now, we can soft-reload to reflect the new comment counts\n        location.reload();\n      } catch (_) {}\n    });\n  }\n})();"
+  }
+}

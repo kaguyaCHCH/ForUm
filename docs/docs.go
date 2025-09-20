@@ -24,45 +24,93 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/board/": {
+        "/": {
             "get": {
+                "description": "Возвращает HTML главной страницы форума с постами и досками",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTML Pages"
+                ],
+                "summary": "Главная страница",
                 "responses": {
-                    "400": {
-                        "description": "Bad Request",
+                    "200": {
+                        "description": "HTML страница",
                         "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "type": "string"
                         }
                     }
                 }
             }
         },
-        "/boards_list_page/": {
+        "/api/board/{slug}": {
             "get": {
-                "description": "Возвращает список всех досок",
+                "description": "Возвращает JSON данные конкретной доски с постами",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "Boards"
+                    "JSON API"
                 ],
-                "summary": "Get list of boards",
+                "summary": "Данные доски JSON",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Slug доски",
+                        "name": "slug",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "OK",
+                        "description": "Данные доски",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/entity.Board"
-                            }
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Доска не найдена",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 }
             }
         },
-        "/create_post_page/": {
+        "/api/boards": {
+            "get": {
+                "description": "Возвращает JSON список всех досок форума",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "JSON API"
+                ],
+                "summary": "Список досок JSON",
+                "responses": {
+                    "200": {
+                        "description": "Список досок",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/api/create_post": {
             "post": {
                 "description": "Создает пост (multipart/form-data поддерживается для image)",
                 "consumes": [
@@ -77,7 +125,7 @@ const docTemplate = `{
                 "summary": "Create a new post",
                 "parameters": [
                     {
-                        "type": "integer",
+                        "type": "number",
                         "description": "Board ID",
                         "name": "board_id",
                         "in": "formData",
@@ -105,10 +153,11 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "redirect to board",
+                    "200": {
+                        "description": "Пост успешно создан",
                         "schema": {
-                            "type": "string"
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     },
                     "400": {
@@ -123,10 +172,38 @@ const docTemplate = `{
                 }
             }
         },
-        "/login_page/": {
+        "/api/home": {
+            "get": {
+                "description": "Возвращает JSON данные для главной страницы с постами и досками",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "JSON API"
+                ],
+                "summary": "Данные главной страницы",
+                "responses": {
+                    "200": {
+                        "description": "Данные главной страницы",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/api/login": {
             "post": {
+                "description": "Аутентификация пользователя",
                 "consumes": [
                     "application/x-www-form-urlencoded"
+                ],
+                "produces": [
+                    "application/json"
                 ],
                 "tags": [
                     "Auth"
@@ -149,14 +226,15 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "redirect to profile",
+                    "200": {
+                        "description": "Успешный вход в систему",
                         "schema": {
-                            "type": "string"
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "Неверные учетные данные",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -167,7 +245,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/post_page/": {
+        "/api/post": {
             "get": {
                 "description": "Возвращает пост по id",
                 "produces": [
@@ -179,7 +257,7 @@ const docTemplate = `{
                 "summary": "Get a post",
                 "parameters": [
                     {
-                        "type": "integer",
+                        "type": "string",
                         "description": "Post ID",
                         "name": "id",
                         "in": "query",
@@ -205,7 +283,46 @@ const docTemplate = `{
                 }
             }
         },
-        "/posts/by_board": {
+        "/api/post/{id}": {
+            "get": {
+                "description": "Возвращает JSON данные конкретного поста с комментариями",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "JSON API"
+                ],
+                "summary": "Данные поста JSON",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID поста",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Данные поста",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Пост не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/posts/by_board": {
             "get": {
                 "produces": [
                     "application/json"
@@ -216,7 +333,7 @@ const docTemplate = `{
                 "summary": "Get posts by board",
                 "parameters": [
                     {
-                        "type": "integer",
+                        "type": "string",
                         "description": "Board ID",
                         "name": "board_id",
                         "in": "query",
@@ -236,10 +353,14 @@ const docTemplate = `{
                 }
             }
         },
-        "/register_page/": {
+        "/api/register": {
             "post": {
+                "description": "Создает нового пользователя",
                 "consumes": [
                     "application/x-www-form-urlencoded"
+                ],
+                "produces": [
+                    "application/json"
                 ],
                 "tags": [
                     "Auth"
@@ -269,10 +390,11 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "redirect to login",
+                    "200": {
+                        "description": "Пользователь успешно зарегистрирован",
                         "schema": {
-                            "type": "string"
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     },
                     "400": {
@@ -287,9 +409,12 @@ const docTemplate = `{
                 }
             }
         },
-        "/search_page/": {
+        "/api/search": {
             "get": {
                 "description": "Search posts and boards by query",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -316,26 +441,505 @@ const docTemplate = `{
                     }
                 }
             }
-        }
-    },
-    "definitions": {
-        "entity.Board": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "slug": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
+        },
+        "/api/templates": {
+            "get": {
+                "description": "Возвращает список всех доступных JSON шаблонов",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "JSON Templates"
+                ],
+                "summary": "Список JSON шаблонов",
+                "responses": {
+                    "200": {
+                        "description": "Список шаблонов",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
                 }
             }
         },
+        "/api/templates/{name}": {
+            "get": {
+                "description": "Возвращает JSON структуру конкретного шаблона",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "JSON Templates"
+                ],
+                "summary": "Получить JSON шаблон",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Имя шаблона",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "JSON структура шаблона",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Неверное имя шаблона",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Шаблон не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/templates/{name}/html": {
+            "get": {
+                "description": "Возвращает HTML версию JSON шаблона",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "JSON Templates"
+                ],
+                "summary": "HTML версия шаблона",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Имя шаблона",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "HTML версия шаблона",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Шаблон не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/templates/{name}/preview": {
+            "get": {
+                "description": "Возвращает предварительный просмотр JSON шаблона в HTML",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "JSON Templates"
+                ],
+                "summary": "Предварительный просмотр шаблона",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Имя шаблона",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Предварительный просмотр",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Шаблон не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/templates/{name}/render": {
+            "post": {
+                "description": "Рендерит JSON шаблон с переданными данными",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "JSON Templates"
+                ],
+                "summary": "Рендерить JSON шаблон",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Имя шаблона",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные для рендеринга",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Отрендеренный JSON",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Неверные данные",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Шаблон не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/board/{slug}": {
+            "get": {
+                "description": "Возвращает HTML страницу конкретной доски с постами",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTML Pages"
+                ],
+                "summary": "Страница доски",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Slug доски",
+                        "name": "slug",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "HTML страница",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Доска не найдена",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/boards": {
+            "get": {
+                "description": "Возвращает HTML страницу со списком всех досок форума",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTML Pages"
+                ],
+                "summary": "Список досок",
+                "responses": {
+                    "200": {
+                        "description": "HTML страница",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/comment/{id}/dislike": {
+            "get": {
+                "description": "Ставит дизлайк комментарию и перенаправляет обратно",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Дизлайк комментария",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID комментария",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Перенаправление",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Комментарий не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/comment/{id}/like": {
+            "get": {
+                "description": "Ставит лайк комментарию и перенаправляет обратно",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Лайк комментария",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID комментария",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Перенаправление",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Комментарий не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/create-post": {
+            "get": {
+                "description": "Возвращает HTML страницу создания поста",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTML Pages"
+                ],
+                "summary": "Create post page",
+                "responses": {
+                    "200": {
+                        "description": "HTML страница создания поста",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/post/{id}": {
+            "get": {
+                "description": "Возвращает HTML страницу конкретного поста с комментариями",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTML Pages"
+                ],
+                "summary": "Страница поста",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID поста",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "HTML страница",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Пост не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/post/{id}/dislike": {
+            "get": {
+                "description": "Ставит дизлайк посту и перенаправляет обратно",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Дизлайк поста",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID поста",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Перенаправление",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Пост не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/post/{id}/like": {
+            "get": {
+                "description": "Ставит лайк посту и перенаправляет обратно",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Лайк поста",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID поста",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Перенаправление",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Пост не найден",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/register": {
+            "get": {
+                "description": "Возвращает HTML страницу регистрации",
+                "consumes": [
+                    "text/html"
+                ],
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTML Pages"
+                ],
+                "summary": "Register page",
+                "responses": {
+                    "200": {
+                        "description": "HTML страница регистрации",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
         "entity.Comment": {
             "type": "object",
             "properties": {
@@ -419,7 +1023,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "/",
 	Schemes:          []string{"http"},
 	Title:            "Forum API",
-	Description:      "API for Forum-Go project",
+	Description:      "API для форума с поддержкой HTML страниц и JSON API",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

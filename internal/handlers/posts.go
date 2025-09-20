@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"forum1/db"
 	"forum1/internal/entity"
@@ -10,6 +11,8 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+
+	_ "forum1/docs" // Swagger docs
 )
 
 // CreatePostPage godoc
@@ -18,13 +21,13 @@ import (
 // @Tags Posts
 // @Accept multipart/form-data
 // @Produce json
-// @Param board_id formData int true "Board ID"
+// @Param board_id formData number true "Board ID"
 // @Param title formData string true "Title"
 // @Param content formData string true "Content"
 // @Param image formData file false "Image file"
-// @Success 302 {string} string "redirect to board"
+// @Success 200 {object} map[string]interface{} "Пост успешно создан"
 // @Failure 400 {object} map[string]string
-// @Router /create_post_page/ [post]
+// @Router /api/create_post [post]
 func CreatePostPage(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("user")
 	if err != nil {
@@ -82,14 +85,16 @@ func CreatePostPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		var slug string
-		for _, b := range Boards {
-			if b.ID == boardID {
-				slug = b.Slug
-				break
-			}
-		}
-		http.Redirect(w, r, fmt.Sprintf("/board/?slug=%s", slug), http.StatusSeeOther)
+		// Возвращаем JSON ответ
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"success":  true,
+			"message":  "Пост успешно создан",
+			"post_id":  post.ID,
+			"board_id": boardID,
+			"title":    title,
+		})
 
 	}
 
@@ -101,10 +106,10 @@ func CreatePostPage(w http.ResponseWriter, r *http.Request) {
 // @Description Возвращает пост по id
 // @Tags Posts
 // @Produce json
-// @Param id query int true "Post ID"
+// @Param id query string true "Post ID"
 // @Success 200 {object} entity.Post
 // @Failure 404 {object} map[string]string
-// @Router /post_page/ [get]
+// @Router /api/post [get]
 func PostPage(w http.ResponseWriter, r *http.Request) {
 	idStr := r.URL.Query().Get("id")
 	if idStr == "" {
@@ -150,9 +155,9 @@ func PostPage(w http.ResponseWriter, r *http.Request) {
 // @Summary Get posts by board
 // @Tags Posts
 // @Produce json
-// @Param board_id query int true "Board ID"
+// @Param board_id query string true "Board ID"
 // @Success 200 {array} entity.Post
-// @Router /posts/by_board [get]
+// @Router /api/posts/by_board [get]
 func GetPostsByBoard(boardID int) ([]entity.Post, error) {
 	rows, err := db.DB.Query(`
 		SELECT id, board_id, title, content, author_id,
@@ -301,7 +306,7 @@ func AddComment(w http.ResponseWriter, r *http.Request) {
 	postIDStr := r.FormValue("post_id")
 	content := r.FormValue("content")
 	postID, _ := strconv.Atoi(postIDStr)
-	c := &entity.Comment{PostID: postID, AuthorID: userID, Content: content}
+	c := &entity.Comment{PostID: int64(postID), AuthorID: int64(userID), Content: content}
 	if err := models.CreateComment(c); err != nil {
 		http.Error(w, "Ошибка добавления комментария: "+err.Error(), http.StatusInternalServerError)
 		return

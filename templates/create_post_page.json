@@ -1,0 +1,65 @@
+{
+  "template_definitions": {
+    "title": "Создать пост — Форум",
+    "content": {
+      "h2": "Создание поста",
+      "form": {
+        "method": "POST",
+        "action": "/api/post",
+        "enctype": "multipart/form-data",
+        "label": [
+          {
+            "text": "Выберите доску:",
+            "br": null
+          },
+          {
+            "text": "Заголовок:",
+            "br": null
+          },
+          {
+            "text": "Содержимое:",
+            "br": null
+          },
+          {
+            "text": "Изображение (необязательно):",
+            "br": null
+          }
+        ],
+        "select": {
+          "name": "board_id",
+          "required": true,
+          "option": {
+            "range_loop": {
+              "variable": ".",
+              "template": {
+                "value": "{{ .ID }}",
+                "text": "{{ .Title }}"
+              }
+            }
+          }
+        },
+        "input": [
+          {
+            "type": "text",
+            "name": "title",
+            "required": true
+          },
+          {
+            "type": "file",
+            "name": "image",
+            "accept": "image/*"
+          }
+        ],
+        "textarea": {
+          "name": "content",
+          "rows": 5,
+          "required": true
+        },
+        "button": {
+          "type": "submit",
+          "text": "Создать пост"
+        }
+      }
+    }
+  }
+}

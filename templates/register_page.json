@@ -1,0 +1,47 @@
+{
+  "template_definitions": {
+    "title": "Регистрация — Форум",
+    "content": {
+      "h2": "Регистрация",
+      "form": {
+        "method": "POST",
+        "action": "/api/register",
+        "label": [
+          {
+            "text": "Имя пользователя:",
+            "br": null
+          },
+          {
+            "text": "Email:",
+            "br": null
+          },
+          {
+            "text": "Пароль:",
+            "br": null
+          }
+        ],
+        "input": [
+          {
+            "type": "text",
+            "name": "username",
+            "required": true
+          },
+          {
+            "type": "email",
+            "name": "email",
+            "required": true
+          },
+          {
+            "type": "password",
+            "name": "password",
+            "required": true
+          }
+        ],
+        "button": {
+          "type": "submit",
+          "text": "Зарегистрироваться"
+        }
+      }
+    }
+  }
+}

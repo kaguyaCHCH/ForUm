@@ -1,0 +1,21 @@
+{
+  "template_definitions": {
+    "title": "{{ .Name }} — Клуб",
+    "content": {
+      "h2": "{{ .Name }}",
+      "p": [
+        {
+          "b": "Тематика:",
+          "text": " {{ .Topic }}"
+        },
+        "{{ .Description }}",
+        {
+          "a": {
+            "href": "/clubs",
+            "text": "← Назад к списку клубов"
+          }
+        }
+      ]
+    }
+  }
+}

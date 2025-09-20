@@ -2,22 +2,27 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/json"
 	"net/http"
 
 	"forum1/db"
 	"forum1/internal/entity"
 	"forum1/utils" // для Hash/CheckPassword если есть
+
+	_ "forum1/docs" // Swagger docs
 )
 
 // LoginPage godoc
 // @Summary User login
+// @Description Аутентификация пользователя
 // @Tags Auth
 // @Accept application/x-www-form-urlencoded
+// @Produce json
 // @Param username formData string true "Username"
 // @Param password formData string true "Password"
-// @Success 302 {string} string "redirect to profile"
-// @Failure 401 {object} map[string]string
-// @Router /login_page/ [post]
+// @Success 200 {object} map[string]interface{} "Успешный вход в систему"
+// @Failure 401 {object} map[string]string "Неверные учетные данные"
+// @Router /api/login [post]
 func LoginPage(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		username := r.FormValue("username")
@@ -40,7 +45,16 @@ func LoginPage(w http.ResponseWriter, r *http.Request) {
 		}
 
 		http.SetCookie(w, &http.Cookie{Name: "user", Value: user.Username, Path: "/"})
-		http.Redirect(w, r, "/profile_page/", http.StatusSeeOther)
+
+		// Возвращаем JSON ответ
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"success":  true,
+			"message":  "Успешный вход в систему",
+			"username": user.Username,
+			"user_id":  user.ID,
+		})
 		return
 	}
 	utils.RenderTemplate(w, "login_page.html", nil)
@@ -49,14 +63,16 @@ func LoginPage(w http.ResponseWriter, r *http.Request) {
 
 // RegisterPage godoc
 // @Summary Register new user
+// @Description Создает нового пользователя
 // @Tags Auth
 // @Accept application/x-www-form-urlencoded
+// @Produce json
 // @Param username formData string true "Username"
 // @Param email formData string true "Email"
 // @Param password formData string true "Password"
-// @Success 302 {string} string "redirect to login"
+// @Success 200 {object} map[string]interface{} "Пользователь успешно зарегистрирован"
 // @Failure 400 {object} map[string]string
-// @Router /register_page/ [post]
+// @Router /api/register [post]
 func RegisterPage(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		username := r.FormValue("username")
@@ -76,8 +92,14 @@ func RegisterPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// После регистрации — редирект на логин
-		http.Redirect(w, r, "/login_page/", http.StatusSeeOther)
+		// После регистрации — возвращаем JSON ответ
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"success":  true,
+			"message":  "Пользователь успешно зарегистрирован",
+			"username": username,
+		})
 		return
 	}
 

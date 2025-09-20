@@ -3,7 +3,9 @@ package app
 import (
 	"fmt"
 	"forum1/db"
+	_ "forum1/docs"
 	handler "forum1/internal/handler"
+	"forum1/internal/handlers"
 	"forum1/internal/repository"
 	"forum1/internal/router"
 	"forum1/internal/service"
@@ -41,9 +43,11 @@ func Run() {
 	postHandler := handler.NewPostHandler(postService, userRepo)
 	commentHandler := handler.NewCommentHandler(commentService, userRepo).WithPosts(postService)
 	pageHandler := handler.NewPageHandler(postService, boardService).WithComments(commentService)
-	userHandler := handler.NewUserHandler(service.NewUserService(repository.NewUserRepository(database)))
+	enhancedPageHandler := handler.NewEnhancedPageHandler(postService, boardService)
+	enhancedPageHandler = enhancedPageHandler.WithComments(commentService)
 	clubPageHandler := handler.NewClubPageHandler(clubService)
 	clubAPIHandler := handler.NewClubHandler(clubService)
+	templateHandler := handler.NewTemplateHandler()
 
 	// слой router
 	r := router.NewRouter(postHandler)
@@ -99,23 +103,35 @@ func Run() {
 			fmt.Printf("%s %s %s\n", req.Method, req.URL.Path, time.Since(start))
 		})
 	})
-
-	// Swagger
+	// Swagger endpoint
 	r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
-
 	// Static files
 	r.PathPrefix("/static/").Handler(http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	// API auth endpoints
 	api := r.PathPrefix("/api").Subrouter()
-	api.HandleFunc("/register", userHandler.RegisterPage).Methods(http.MethodPost)
-	api.HandleFunc("/login", userHandler.Login).Methods(http.MethodPost)
+	api.HandleFunc("/register", handlers.RegisterPage).Methods(http.MethodPost)
+	api.HandleFunc("/login", handlers.LoginPage).Methods(http.MethodPost)
+	api.HandleFunc("/create_post", handlers.CreatePostPage).Methods(http.MethodPost)
 	api.HandleFunc("/comment", commentHandler.CreateComment).Methods(http.MethodPost)
 	api.HandleFunc("/delete_comment", commentHandler.DeleteComment).Methods(http.MethodPost)
 	// Clubs API
 	api.HandleFunc("/clubs", clubAPIHandler.List).Methods(http.MethodGet)
 	api.HandleFunc("/clubs", clubAPIHandler.Create).Methods(http.MethodPost)
 	api.HandleFunc("/clubs/{id}", clubAPIHandler.GetByID).Methods(http.MethodGet)
+
+	// JSON Template API endpoints
+	api.HandleFunc("/templates", templateHandler.ListTemplates).Methods(http.MethodGet)
+	api.HandleFunc("/templates/{name}", templateHandler.GetTemplate).Methods(http.MethodGet)
+	api.HandleFunc("/templates/{name}/render", templateHandler.RenderTemplate).Methods(http.MethodPost)
+	api.HandleFunc("/templates/{name}/html", templateHandler.GetTemplateHTML).Methods(http.MethodGet)
+	api.HandleFunc("/templates/{name}/preview", templateHandler.PreviewTemplate).Methods(http.MethodGet)
+
+	// JSON API endpoints for mobile apps and AJAX
+	api.HandleFunc("/home", pageHandler.HomePageJSON).Methods(http.MethodGet)
+	api.HandleFunc("/boards", pageHandler.BoardsListPageJSON).Methods(http.MethodGet)
+	api.HandleFunc("/board/{slug}", pageHandler.BoardPageJSON).Methods(http.MethodGet)
+	api.HandleFunc("/post/{id}", pageHandler.PostPageJSON).Methods(http.MethodGet)
 
 	fmt.Println("Server is running on http://localhost:8080")
 	http.ListenAndServe(":8080", r)

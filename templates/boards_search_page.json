@@ -1,0 +1,50 @@
+{
+  "template_definitions": {
+    "title": "Результаты поиска",
+    "content": {
+      "h2": "Результаты поиска по \"{{.Query}}\"",
+      "h3": [
+        {
+          "text": "Найденные доски:",
+          "ul": {
+            "li": {
+              "range_loop": {
+                "variable": ".BoardsResult",
+                "template": {
+                  "a": {
+                    "href": "/board/{{.Slug}}",
+                    "text": "{{.Title}}"
+                  },
+                  "text": " — {{.Description}}"
+                },
+                "else_template": {
+                  "text": "Доски не найдены"
+                }
+              }
+            }
+          }
+        },
+        {
+          "text": "Найденные посты:",
+          "ul": {
+            "li": {
+              "range_loop": {
+                "variable": ".PostsResult",
+                "template": {
+                  "a": {
+                    "href": "/post/{{.ID}}",
+                    "text": "{{.Title}}"
+                  },
+                  "p": "{{.Content}}"
+                },
+                "else_template": {
+                  "text": "Посты не найдены"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

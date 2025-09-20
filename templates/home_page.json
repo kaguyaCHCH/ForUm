@@ -1,0 +1,42 @@
+{
+  "template": {
+    "name": "home_page",
+    "version": "1.0",
+    "description": "Главная страница форума"
+  },
+  "definitions": {
+    "title": "Главная — Форум",
+    "content": {
+      "sections": [
+        {
+          "type": "welcome",
+          "h2": "Добро пожаловать на форум!",
+          "p": "Общайтесь, делитесь новостями и публикуйте интересные посты."
+        },
+        {
+          "type": "posts",
+          "h2": "Последние посты",
+          "posts": {
+            "source": "{{ range .Posts }}",
+            "template": {
+              "div": {
+                "class": "post",
+                "h3": {
+                  "a": {
+                    "href": "/post/{{.ID}}",
+                    "text": "{{.Title}}"
+                  }
+                },
+                "p": "{{.Content}}",
+                "small": "Автор ID: {{.AuthorID}} | {{.CreatedAt}}"
+              }
+            },
+            "empty": {
+              "p": "Пока нет постов."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

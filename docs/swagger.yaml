@@ -1,16 +1,5 @@
 basePath: /
 definitions:
-  entity.Board:
-    properties:
-      description:
-        type: string
-      id:
-        type: integer
-      slug:
-        type: string
-      title:
-        type: string
-    type: object
   entity.Comment:
     properties:
       author_id:
@@ -65,7 +54,7 @@ info:
     email: rediska1203@gmail.com
     name: Tolik
     url: http://example.com
-  description: API for Forum-Go project
+  description: API для форума с поддержкой HTML страниц и JSON API
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -73,31 +62,64 @@ info:
   title: Forum API
   version: "1.0"
 paths:
-  /board/:
+  /:
     get:
+      consumes:
+      - text/html
+      description: Возвращает HTML главной страницы форума с постами и досками
+      produces:
+      - text/html
       responses:
-        "400":
-          description: Bad Request
+        "200":
+          description: HTML страница
           schema:
-            additionalProperties:
-              type: string
-            type: object
-  /boards_list_page/:
+            type: string
+      summary: Главная страница
+      tags:
+      - HTML Pages
+  /api/board/{slug}:
     get:
-      description: Возвращает список всех досок
+      consumes:
+      - application/json
+      description: Возвращает JSON данные конкретной доски с постами
+      parameters:
+      - description: Slug доски
+        in: path
+        name: slug
+        required: true
+        type: string
       produces:
       - application/json
       responses:
         "200":
-          description: OK
+          description: Данные доски
           schema:
-            items:
-              $ref: '#/definitions/entity.Board'
-            type: array
-      summary: Get list of boards
+            additionalProperties: true
+            type: object
+        "404":
+          description: Доска не найдена
+          schema:
+            type: string
+      summary: Данные доски JSON
       tags:
-      - Boards
-  /create_post_page/:
+      - JSON API
+  /api/boards:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает JSON список всех досок форума
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список досок
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Список досок JSON
+      tags:
+      - JSON API
+  /api/create_post:
     post:
       consumes:
       - multipart/form-data
@@ -107,7 +129,7 @@ paths:
         in: formData
         name: board_id
         required: true
-        type: integer
+        type: number
       - description: Title
         in: formData
         name: title
@@ -125,10 +147,11 @@ paths:
       produces:
       - application/json
       responses:
-        "302":
-          description: redirect to board
+        "200":
+          description: Пост успешно создан
           schema:
-            type: string
+            additionalProperties: true
+            type: object
         "400":
           description: Bad Request
           schema:
@@ -138,10 +161,27 @@ paths:
       summary: Create a new post
       tags:
       - Posts
-  /login_page/:
+  /api/home:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает JSON данные для главной страницы с постами и досками
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Данные главной страницы
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Данные главной страницы
+      tags:
+      - JSON API
+  /api/login:
     post:
       consumes:
       - application/x-www-form-urlencoded
+      description: Аутентификация пользователя
       parameters:
       - description: Username
         in: formData
@@ -153,13 +193,16 @@ paths:
         name: password
         required: true
         type: string
+      produces:
+      - application/json
       responses:
-        "302":
-          description: redirect to profile
+        "200":
+          description: Успешный вход в систему
           schema:
-            type: string
+            additionalProperties: true
+            type: object
         "401":
-          description: Unauthorized
+          description: Неверные учетные данные
           schema:
             additionalProperties:
               type: string
@@ -167,7 +210,7 @@ paths:
       summary: User login
       tags:
       - Auth
-  /post_page/:
+  /api/post:
     get:
       description: Возвращает пост по id
       parameters:
@@ -175,7 +218,7 @@ paths:
         in: query
         name: id
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:
@@ -192,14 +235,40 @@ paths:
       summary: Get a post
       tags:
       - Posts
-  /posts/by_board:
+  /api/post/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает JSON данные конкретного поста с комментариями
+      parameters:
+      - description: ID поста
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Данные поста
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Пост не найден
+          schema:
+            type: string
+      summary: Данные поста JSON
+      tags:
+      - JSON API
+  /api/posts/by_board:
     get:
       parameters:
       - description: Board ID
         in: query
         name: board_id
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:
@@ -212,10 +281,11 @@ paths:
       summary: Get posts by board
       tags:
       - Posts
-  /register_page/:
+  /api/register:
     post:
       consumes:
       - application/x-www-form-urlencoded
+      description: Создает нового пользователя
       parameters:
       - description: Username
         in: formData
@@ -232,11 +302,14 @@ paths:
         name: password
         required: true
         type: string
+      produces:
+      - application/json
       responses:
-        "302":
-          description: redirect to login
+        "200":
+          description: Пользователь успешно зарегистрирован
           schema:
-            type: string
+            additionalProperties: true
+            type: object
         "400":
           description: Bad Request
           schema:
@@ -246,8 +319,10 @@ paths:
       summary: Register new user
       tags:
       - Auth
-  /search_page/:
+  /api/search:
     get:
+      consumes:
+      - application/json
       description: Search posts and boards by query
       parameters:
       - description: Search query
@@ -266,6 +341,333 @@ paths:
       summary: Search in forum
       tags:
       - Search
+  /api/templates:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список всех доступных JSON шаблонов
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список шаблонов
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Список JSON шаблонов
+      tags:
+      - JSON Templates
+  /api/templates/{name}:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает JSON структуру конкретного шаблона
+      parameters:
+      - description: Имя шаблона
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: JSON структура шаблона
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Неверное имя шаблона
+          schema:
+            type: string
+        "404":
+          description: Шаблон не найден
+          schema:
+            type: string
+      summary: Получить JSON шаблон
+      tags:
+      - JSON Templates
+  /api/templates/{name}/html:
+    get:
+      consumes:
+      - text/html
+      description: Возвращает HTML версию JSON шаблона
+      parameters:
+      - description: Имя шаблона
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: HTML версия шаблона
+          schema:
+            type: string
+        "404":
+          description: Шаблон не найден
+          schema:
+            type: string
+      summary: HTML версия шаблона
+      tags:
+      - JSON Templates
+  /api/templates/{name}/preview:
+    get:
+      consumes:
+      - text/html
+      description: Возвращает предварительный просмотр JSON шаблона в HTML
+      parameters:
+      - description: Имя шаблона
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Предварительный просмотр
+          schema:
+            type: string
+        "404":
+          description: Шаблон не найден
+          schema:
+            type: string
+      summary: Предварительный просмотр шаблона
+      tags:
+      - JSON Templates
+  /api/templates/{name}/render:
+    post:
+      consumes:
+      - application/json
+      description: Рендерит JSON шаблон с переданными данными
+      parameters:
+      - description: Имя шаблона
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: Данные для рендеринга
+        in: body
+        name: data
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Отрендеренный JSON
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Неверные данные
+          schema:
+            type: string
+        "404":
+          description: Шаблон не найден
+          schema:
+            type: string
+      summary: Рендерить JSON шаблон
+      tags:
+      - JSON Templates
+  /board/{slug}:
+    get:
+      consumes:
+      - text/html
+      description: Возвращает HTML страницу конкретной доски с постами
+      parameters:
+      - description: Slug доски
+        in: path
+        name: slug
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: HTML страница
+          schema:
+            type: string
+        "404":
+          description: Доска не найдена
+          schema:
+            type: string
+      summary: Страница доски
+      tags:
+      - HTML Pages
+  /boards:
+    get:
+      consumes:
+      - text/html
+      description: Возвращает HTML страницу со списком всех досок форума
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: HTML страница
+          schema:
+            type: string
+      summary: Список досок
+      tags:
+      - HTML Pages
+  /comment/{id}/dislike:
+    get:
+      consumes:
+      - text/html
+      description: Ставит дизлайк комментарию и перенаправляет обратно
+      parameters:
+      - description: ID комментария
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "302":
+          description: Перенаправление
+          schema:
+            type: string
+        "404":
+          description: Комментарий не найден
+          schema:
+            type: string
+      summary: Дизлайк комментария
+      tags:
+      - Comments
+  /comment/{id}/like:
+    get:
+      consumes:
+      - text/html
+      description: Ставит лайк комментарию и перенаправляет обратно
+      parameters:
+      - description: ID комментария
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "302":
+          description: Перенаправление
+          schema:
+            type: string
+        "404":
+          description: Комментарий не найден
+          schema:
+            type: string
+      summary: Лайк комментария
+      tags:
+      - Comments
+  /create-post:
+    get:
+      consumes:
+      - text/html
+      description: Возвращает HTML страницу создания поста
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: HTML страница создания поста
+          schema:
+            type: string
+      summary: Create post page
+      tags:
+      - HTML Pages
+  /post/{id}:
+    get:
+      consumes:
+      - text/html
+      description: Возвращает HTML страницу конкретного поста с комментариями
+      parameters:
+      - description: ID поста
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: HTML страница
+          schema:
+            type: string
+        "404":
+          description: Пост не найден
+          schema:
+            type: string
+      summary: Страница поста
+      tags:
+      - HTML Pages
+  /post/{id}/dislike:
+    get:
+      consumes:
+      - text/html
+      description: Ставит дизлайк посту и перенаправляет обратно
+      parameters:
+      - description: ID поста
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "302":
+          description: Перенаправление
+          schema:
+            type: string
+        "404":
+          description: Пост не найден
+          schema:
+            type: string
+      summary: Дизлайк поста
+      tags:
+      - Posts
+  /post/{id}/like:
+    get:
+      consumes:
+      - text/html
+      description: Ставит лайк посту и перенаправляет обратно
+      parameters:
+      - description: ID поста
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/html
+      responses:
+        "302":
+          description: Перенаправление
+          schema:
+            type: string
+        "404":
+          description: Пост не найден
+          schema:
+            type: string
+      summary: Лайк поста
+      tags:
+      - Posts
+  /register:
+    get:
+      consumes:
+      - text/html
+      description: Возвращает HTML страницу регистрации
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: HTML страница регистрации
+          schema:
+            type: string
+      summary: Register page
+      tags:
+      - HTML Pages
 schemes:
 - http
 swagger: "2.0"

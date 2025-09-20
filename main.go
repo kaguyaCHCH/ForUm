@@ -1,6 +1,6 @@
 // @title Forum API
 // @version 1.0
-// @description API for Forum-Go project
+// @description API для форума с поддержкой HTML страниц и JSON API
 // @termsOfService http://example.com/terms/
 
 // @contact.name Tolik
@@ -18,6 +18,7 @@ package main
 
 import (
 	"fmt"
+	_ "forum1/docs" // Swagger docs
 	"forum1/internal/app"
 )
 
